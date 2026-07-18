@@ -12,19 +12,16 @@ Two independent dimensions, giving four run configurations:
 | Code under test | `release` (published CLI, via the official action) vs `source` (a dev branch of `chAwater/opencode`, built from source) |
 | Auth | `app` (default path: OIDC → opencode App installation token) vs `ght` (`use_github_token: true`, the workflow's `GITHUB_TOKEN`) |
 
-Currently active workflows use `GITHUB_TOKEN` only, because the opencode App installation on this repo is still being verified. The App-token workflows are disabled under `.github/workflows-disabled/` and can be re-enabled once App/OIDC is confirmed working.
+All four run configurations are active under `.github/workflows/`:
 
 | Workflow | Code | Auth | Trigger mention |
 |---|---|---|---|
 | `oc-test-release-ght` | release (`anomalyco/opencode/github@latest`) | `GITHUB_TOKEN` | `/ocrg` |
 | `oc-test-source-ght` | source (`chAwater/opencode@review-thread-reply`) | `GITHUB_TOKEN` | `/ocsg` |
+| `oc-test-release-app` | release (`anomalyco/opencode/github@latest`) | App token (OIDC) | `/ocra` |
+| `oc-test-source-app` | source (`chAwater/opencode@review-thread-reply`) | App token (OIDC) | `/ocsa` |
 
-The disabled App-token workflows are:
-
-| Workflow | Code | Auth | Trigger mention |
-|---|---|---|---|
-| `oc-test-release-app` | release | App token (OIDC) | `/ocra` |
-| `oc-test-source-app` | source | App token (OIDC) | `/ocsa` |
+The App-token workflows require the opencode GitHub App to be installed on this repo.
 
 Trigger rules:
 
@@ -118,13 +115,7 @@ If the scripts are not executable in your checkout, run them with `bash` as show
 
 ### App-token workflows (`/ocra` and `/ocsa`)
 
-The App-token workflows (`oc-test-release-app`, `oc-test-source-app`) are currently **disabled** under `.github/workflows-disabled/` because the opencode App installation on this repo is not yet fully verified. They will be re-enabled once App/OIDC is confirmed working. To enable them:
-
-1. Install the opencode GitHub App on this repo: https://github.com/apps/opencode-agent
-2. Move the desired `.yml` files from `.github/workflows-disabled/` to `.github/workflows/`
-3. Push to master so GitHub Actions registers the workflows
-
-Once enabled, they can be triggered with `/ocra` and `/ocsa` respectively.
+The App-token workflows are active. They exchange an OIDC token for an opencode App installation token at runtime, so the opencode GitHub App must be installed on this repo: https://github.com/apps/opencode-agent
 
 ## Extending
 
