@@ -45,6 +45,8 @@ One PR per behavior under test. Naming: branches `test/<behavior>`, PR titles `t
 
 `release` (`/ocrg`) is the baseline and may post the reply to the wrong place (timeline for review comments). `source` (`/ocsg`) is the fix and should post the reply in the correct location. Running them sequentially means the PR timeline/thread shows a clear **before** then **after** sequence, making it easy to compare. Each prompt also tags itself as `[release baseline]` or `[source fixed]` so replies are identifiable even if the workflows run in parallel.
 
+To cover the App-token workflows as well, repeat each stage with the `*-app` variants (`baseline-app` → `/ocra`, `fixed-app` → `/ocsa`). Comment placement rules are identical; only the auth path differs. App-variant prompts tag themselves `[release baseline app]` / `[source fixed app]`.
+
 ### Rerunning a single test
 
 You do not need to rerun all PRs. To rerun one stage of one behavior, run the matching script with the desired stage:
@@ -94,7 +96,7 @@ All trigger scripts live in [`scripts/`](scripts/):
 | [`scripts/pr5-timeline-comment.sh`](scripts/pr5-timeline-comment.sh) | #5 | Timeline comment stays top-level |
 | [`scripts/pr6-reaction-cleanup.sh`](scripts/pr6-reaction-cleanup.sh) | #6 | Eyes reaction lifecycle |
 
-Each script accepts `baseline`, `fixed`, or `clean` as its first argument. `clean` deletes **all** existing comments on the PR (review threads, thread roots, timeline comments, and any leftover 👀 reactions on them), giving a fresh slate before a rerun.
+Each script accepts `baseline`, `fixed`, `baseline-app`, `fixed-app`, or `clean` as its first argument. The plain variants trigger the `GITHUB_TOKEN` workflows (`/ocrg`, `/ocsg`); the `*-app` variants trigger the App-token workflows (`/ocra`, `/ocsa`). `clean` deletes **all** existing comments on the PR (review threads, thread roots, timeline comments, and any leftover 👀 reactions on them), giving a fresh slate before a rerun.
 
 Example:
 
@@ -104,6 +106,10 @@ bash scripts/pr2-line-comment.sh baseline
 
 # After the workflow completes, trigger the fixed run
 bash scripts/pr2-line-comment.sh fixed
+
+# Same stages via the App-token workflows
+bash scripts/pr2-line-comment.sh baseline-app
+bash scripts/pr2-line-comment.sh fixed-app
 ```
 
 If the scripts are not executable in your checkout, run them with `bash` as shown above.

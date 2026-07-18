@@ -1,29 +1,35 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+export GH_PAGER=cat
+
 PR=5
 REPO=chAwater/oc-reply-test
 
-run_baseline() {
+post_timeline_comment() {
+  local mention="$1" tag="$2"
   gh api repos/$REPO/issues/$PR/comments \
-    -f body="/ocrg [release baseline] Do not modify any files. Reply confirming this timeline comment was received."
+    -f body="$mention [$tag] Do not modify any files. Reply confirming this timeline comment was received." \
+    --jq .html_url
 }
 
-run_fixed() {
-  gh api repos/$REPO/issues/$PR/comments \
-    -f body="/ocsg [source fixed] Do not modify any files. Reply confirming this timeline comment was received."
-}
+run_baseline()     { post_timeline_comment /ocrg "release baseline"; }
+run_fixed()        { post_timeline_comment /ocsg "source fixed"; }
+run_baseline_app() { post_timeline_comment /ocra "release baseline app"; }
+run_fixed_app()    { post_timeline_comment /ocsa "source fixed app"; }
 
 run_clean() {
   gh api --paginate repos/$REPO/issues/$PR/comments --jq '.[].id' | while read -r id; do
-    gh api -X DELETE repos/$REPO/issues/comments/"$id"
+    gh api --silent -X DELETE repos/$REPO/issues/comments/"$id"
     echo "deleted comment $id"
   done
 }
 
 case "${1:-}" in
-  baseline) run_baseline ;;
-  fixed)    run_fixed ;;
-  clean)    run_clean ;;
-  *)        echo "Usage: $0 {baseline|fixed|clean}"; exit 1 ;;
+  baseline)     run_baseline ;;
+  fixed)        run_fixed ;;
+  baseline-app) run_baseline_app ;;
+  fixed-app)    run_fixed_app ;;
+  clean)        run_clean ;;
+  *)            echo "Usage: $0 {baseline|fixed|baseline-app|fixed-app|clean}"; exit 1 ;;
 esac
