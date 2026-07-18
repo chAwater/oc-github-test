@@ -57,7 +57,15 @@ You do not need to rerun all PRs. To rerun one stage of one behavior, run the ma
 bash scripts/pr2-line-comment.sh fixed
 ```
 
-If a run failed, delete the existing `/ocrg` or `/ocsg` comment on that PR, then rerun the script for that stage. The workflow is triggered by comment creation, so a new comment starts a new run.
+If a run failed, clean the PR first, then rerun the script for that stage:
+
+```bash
+# Delete all comments on PR #2, then trigger the fixed run again
+bash scripts/pr2-line-comment.sh clean
+bash scripts/pr2-line-comment.sh fixed
+```
+
+The workflow is triggered by comment creation, so a new comment starts a new run.
 
 ## Expected results (current state, GITHUB_TOKEN mode)
 
@@ -89,7 +97,7 @@ All trigger scripts live in [`scripts/`](scripts/):
 | [`scripts/pr5-timeline-comment.sh`](scripts/pr5-timeline-comment.sh) | #5 | Timeline comment stays top-level |
 | [`scripts/pr6-reaction-cleanup.sh`](scripts/pr6-reaction-cleanup.sh) | #6 | Eyes reaction lifecycle |
 
-Each script accepts `baseline` or `fixed` as its first argument.
+Each script accepts `baseline`, `fixed`, or `clean` as its first argument. `clean` deletes **all** existing comments on the PR (review threads, thread roots, timeline comments, and any leftover 👀 reactions on them), giving a fresh slate before a rerun.
 
 Example:
 

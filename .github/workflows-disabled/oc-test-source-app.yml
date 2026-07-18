@@ -16,6 +16,10 @@ jobs:
       issues: write
       pull-requests: write
     steps:
+      - run: |
+          git config --global user.name "opencode-agent[bot]"
+          git config --global user.email "opencode-agent[bot]@users.noreply.github.com"
+
       - uses: actions/checkout@v4
 
       - uses: actions/checkout@v4
@@ -30,7 +34,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: opencode-src/node_modules
-          key: oc-src-${{ hashFiles('opencode-src/bun.lock') }}
+          key: oc-src-v2-${{ hashFiles('opencode-src/bun.lock') }}
 
       - run: cd opencode-src && bun install
 
@@ -40,7 +44,7 @@ jobs:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           MENTIONS: /ocsa
           SHARE: "false"
-          GIT_AUTHOR_NAME: "github-actions[bot]"
-          GIT_AUTHOR_EMAIL: "github-actions[bot]@users.noreply.github.com"
-          GIT_COMMITTER_NAME: "github-actions[bot]"
-          GIT_COMMITTER_EMAIL: "github-actions[bot]@users.noreply.github.com"
+          GIT_AUTHOR_NAME: "opencode-agent[bot]"
+          GIT_AUTHOR_EMAIL: "opencode-agent[bot]@users.noreply.github.com"
+          GIT_COMMITTER_NAME: "opencode-agent[bot]"
+          GIT_COMMITTER_EMAIL: "opencode-agent[bot]@users.noreply.github.com"

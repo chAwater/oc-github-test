@@ -16,6 +16,10 @@ jobs:
       issues: write
       pull-requests: write
     steps:
+      - run: |
+          git config --global user.name "opencode-agent[bot]"
+          git config --global user.email "opencode-agent[bot]@users.noreply.github.com"
+
       - uses: actions/checkout@v4
 
       - uses: anomalyco/opencode/github@latest

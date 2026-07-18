@@ -14,8 +14,16 @@ run_fixed() {
     -f body="/ocsg [source fixed] Do not modify any files. Reply confirming this timeline comment was received."
 }
 
+run_clean() {
+  gh api --paginate repos/$REPO/issues/$PR/comments --jq '.[].id' | while read -r id; do
+    gh api -X DELETE repos/$REPO/issues/comments/"$id"
+    echo "deleted comment $id"
+  done
+}
+
 case "${1:-}" in
   baseline) run_baseline ;;
   fixed)    run_fixed ;;
-  *)        echo "Usage: $0 {baseline|fixed}"; exit 1 ;;
+  clean)    run_clean ;;
+  *)        echo "Usage: $0 {baseline|fixed|clean}"; exit 1 ;;
 esac
