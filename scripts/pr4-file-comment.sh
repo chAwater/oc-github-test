@@ -28,6 +28,10 @@ run_clean() {
     gh api --silent -X DELETE repos/$REPO/pulls/comments/"$id"
     echo "deleted review comment $id"
   done
+  gh api --paginate repos/$REPO/issues/$PR/comments --jq '.[].id' | while read -r id; do
+    gh api --silent -X DELETE repos/$REPO/issues/comments/"$id"
+    echo "deleted timeline comment $id"
+  done
 }
 
 case "${1:-}" in
