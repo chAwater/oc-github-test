@@ -1,0 +1,26 @@
+name: oc-test-release-app
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+
+jobs:
+  run:
+    if: startsWith(github.event.comment.body, '/ocra')
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: anomalyco/opencode/github@latest
+        with:
+          model: deepseek/deepseek-v4-flash
+          mentions: /ocra
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}

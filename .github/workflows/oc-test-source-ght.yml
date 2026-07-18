@@ -1,0 +1,51 @@
+name: oc-test-source-ght
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+
+jobs:
+  run:
+    if: startsWith(github.event.comment.body, '/ocsg')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: chAwater/opencode
+          ref: review-thread-reply
+          path: opencode-src
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Cache opencode source dependencies
+        uses: actions/cache@v4
+        with:
+          path: opencode-src/node_modules
+          key: oc-src-v2-${{ hashFiles('opencode-src/bun.lock') }}
+
+      - run: cd opencode-src && bun install
+
+      - run: bun run opencode-src/packages/opencode/src/index.ts github run
+        env:
+          MODEL: deepseek/deepseek-v4-flash
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          MENTIONS: /ocsg
+          USE_GITHUB_TOKEN: "true"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHARE: "false"
+          GIT_AUTHOR_NAME: "github-actions[bot]"
+          GIT_AUTHOR_EMAIL: "github-actions[bot]@users.noreply.github.com"
+          GIT_COMMITTER_NAME: "github-actions[bot]"
+          GIT_COMMITTER_EMAIL: "github-actions[bot]@users.noreply.github.com"
