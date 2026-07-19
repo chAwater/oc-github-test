@@ -4,7 +4,7 @@ set -euo pipefail
 export GH_PAGER=cat
 
 PR=5
-REPO=chAwater/oc-reply-test
+REPO=chAwater/oc-github-test
 
 post_timeline_comment() {
   local mention="$1" tag="$2"

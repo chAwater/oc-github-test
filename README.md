@@ -1,4 +1,4 @@
-# oc-reply-test
+# oc-github-test
 
 End-to-end test ground for the [opencode](https://github.com/anomalyco/opencode) GitHub Action.
 Everything here is disposable: every PR, comment, and workflow run exists only to verify how opencode replies to different kinds of GitHub comments.

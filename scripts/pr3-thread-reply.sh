@@ -4,7 +4,7 @@ set -euo pipefail
 export GH_PAGER=cat
 
 PR=3
-REPO=chAwater/oc-reply-test
+REPO=chAwater/oc-github-test
 HEAD=$(gh api repos/$REPO/pulls/$PR --jq .head.sha)
 FILE_PATH=thread-reply.txt
 
