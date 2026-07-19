@@ -114,6 +114,20 @@ bash scripts/pr2-line-comment.sh fixed-app
 
 If the scripts are not executable in your checkout, run them with `bash` as shown above.
 
+## Maintenance
+
+[`scripts/clean-workflow-runs.sh`](scripts/clean-workflow-runs.sh) deletes old GitHub Actions run records. It is a dry-run by default (lists matches only); pass `--yes` to actually delete:
+
+```bash
+# Delete all runs with conclusion "skipped"
+bash scripts/clean-workflow-runs.sh skipped --yes
+
+# Delete all completed runs created more than 7 days ago
+bash scripts/clean-workflow-runs.sh older-than 7 --yes
+```
+
+Deletion is irreversible (logs are removed with the run).
+
 ## Setup (one-time, repo owner)
 
 1. Add repository secret `DEEPSEEK_API_KEY` (Settings → Secrets and variables → Actions).
