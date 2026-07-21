@@ -1,0 +1,6 @@
+reaction-cleanup fixture for opencode e2e tests
+sample line one
+sample line two
+sample line three
+sample line four
+sample line five
