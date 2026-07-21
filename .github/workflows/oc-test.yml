@@ -93,6 +93,7 @@ jobs:
         with:
           model: deepseek/deepseek-v4-flash
           mentions: /oct
+          share: false
           use_github_token: true
         env:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
@@ -104,6 +105,7 @@ jobs:
         with:
           model: deepseek/deepseek-v4-flash
           mentions: /oct
+          share: false
         env:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
 
