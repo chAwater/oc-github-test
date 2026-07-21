@@ -1,0 +1,4 @@
+line-comment fixture for opencode e2e tests
+sample line one
+sample line two
+sample line three
