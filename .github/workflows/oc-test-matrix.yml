@@ -1,0 +1,76 @@
+name: oc-test-matrix
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+
+jobs:
+  run:
+    if: startsWith(github.event.comment.body, '/ocm')
+    runs-on: ubuntu-latest
+    name: ${{ matrix.name }}
+    # union of opencode.yml (app path: only id-token matters, GITHUB_TOKEN is unused)
+    # and oc-test-source-ght.yml (ght path: GITHUB_TOKEN does the writes)
+    permissions:
+      id-token: write
+      contents: write
+      issues: write
+      pull-requests: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # bug reproduction: base source (dev without fixes) + OIDC app token path
+          - name: app-base
+            ref: fix-37823-base
+            use_ght: "false"
+          # fixed error reporting (fails until server side is deployed)
+          - name: app-fix
+            ref: fix-37823
+            use_ght: "false"
+          # working control: github token path on base source
+          - name: ght-base
+            ref: fix-37823-base
+            use_ght: "true"
+          # working case: github token path on fix source (regression check)
+          - name: ght-fix
+            ref: fix-37823
+            use_ght: "true"
+    steps:
+      - run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: chAwater/opencode
+          ref: ${{ matrix.ref }}
+          path: opencode-src
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Cache opencode source dependencies
+        uses: actions/cache@v4
+        with:
+          path: opencode-src/node_modules
+          key: oc-src-v2-${{ hashFiles('opencode-src/bun.lock') }}
+
+      - run: cd opencode-src && bun install
+
+      - name: Run opencode github run (${{ matrix.name }})
+        run: bun run opencode-src/packages/opencode/src/index.ts github run
+        env:
+          MODEL: deepseek/deepseek-v4-flash
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          MENTIONS: /ocm
+          SHARE: "false"
+          USE_GITHUB_TOKEN: ${{ matrix.use_ght }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GIT_AUTHOR_NAME: "github-actions[bot]"
+          GIT_AUTHOR_EMAIL: "github-actions[bot]@users.noreply.github.com"
+          GIT_COMMITTER_NAME: "github-actions[bot]"
+          GIT_COMMITTER_EMAIL: "github-actions[bot]@users.noreply.github.com"

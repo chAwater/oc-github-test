@@ -1,2 +1,5 @@
 # Nested checkout used by the source workflows; must never be committed as a gitlink
 opencode-src/
+
+# Local git worktrees
+.worktrees/

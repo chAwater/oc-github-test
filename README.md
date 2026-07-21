@@ -23,6 +23,22 @@ All four run configurations are active under `.github/workflows/`:
 
 The App-token workflows require the opencode GitHub App to be installed on this repo.
 
+### Unified workflow: `/oct`
+
+`oc-test.yml` is a single workflow that can run any of the four configurations above, selected by the comment itself. It is intended to eventually replace the four `oc-test-*` workflows.
+
+Comment format:
+
+```
+/oct <mode> <auth> [ref=<branch>] [stage tag] <prompt>
+```
+
+- `mode`: `release` (official action `anomalyco/opencode/github@latest`) or `source` (build from `chAwater/opencode`)
+- `auth`: `ght` (`GITHUB_TOKEN`) or `app` (OIDC App token)
+- `ref=<branch>`: source mode only, the `chAwater/opencode` branch to build (default `dev`)
+
+Example: `/oct source ght ref=fix-eyes-reaction [source fixed eyes] Do not modify any files...`
+
 Trigger rules:
 
 - A workflow only runs when a comment **starts with** its mention (e.g. `/ocsa fix this`).
@@ -39,7 +55,7 @@ One PR per behavior under test. Naming: branches `test/<behavior>`, PR titles `t
 | `test: reply from within a review thread` | Triggering from a reply inside a thread must still attach to the thread root (`in_reply_to_id ?? id`) | 1. `scripts/pr3-thread-reply.sh baseline` 2. Wait for workflow completion 3. `scripts/pr3-thread-reply.sh fixed` 4. Verify both replies land in the thread |
 | `test: reply to a file-level comment` | "Add comment on file" (`subject_type: file`) threads behave like line threads | 1. `scripts/pr4-file-comment.sh baseline` 2. Wait for workflow completion 3. `scripts/pr4-file-comment.sh fixed` 4. Compare file-level replies |
 | `test: regular timeline comment stays top-level` | `issue_comment` events must keep posting top-level comments (unchanged behavior) | 1. `scripts/pr5-timeline-comment.sh baseline` 2. Wait for workflow completion 3. `scripts/pr5-timeline-comment.sh fixed` 4. Both should be top-level timeline comments |
-| `test: eyes reaction lifecycle` | 👀 is added to the triggering comment and removed afterwards. Known bug: with `GITHUB_TOKEN` auth the removal targets `opencode-agent[bot]` and misses, leaving the reaction behind | 1. `scripts/pr6-reaction-cleanup.sh baseline` 2. Wait for workflow completion 3. `scripts/pr6-reaction-cleanup.sh fixed` 4. Inspect the comment reactions after each run |
+| `test: eyes reaction lifecycle` | 👀 is added to the triggering comment and removed afterwards. Known bug: with `GITHUB_TOKEN` auth the removal targets `opencode-agent[bot]` and misses, leaving the reaction behind. Candidate fix: `chAwater/opencode@fix-eyes-reaction` (captures the reaction id at creation time instead of filtering by username) | 1. `scripts/pr6-reaction-cleanup.sh baseline` 2. Wait for workflow completion 3. `scripts/pr6-reaction-cleanup.sh fixed-eyes` 4. `scripts/pr6-reaction-cleanup.sh check` to inspect reactions after each run |
 
 ### Why run in two stages?
 
@@ -82,7 +98,7 @@ The workflow is triggered by comment creation, so a new comment starts a new run
 | `test: reply from within a review thread` | Baseline reply appears as a top-level timeline comment | Fixed reply appears inside the same review thread |
 | `test: reply to a file-level comment` | Baseline reply appears as a top-level timeline comment | Fixed reply appears inside the file-level thread |
 | `test: regular timeline comment stays top-level` | Baseline reply appears as a top-level timeline comment | Fixed reply appears as a top-level timeline comment (unchanged) |
-| `test: eyes reaction lifecycle` | 👀 reaction appears on the triggering comment during the run; it may be left behind after the run (known bug) | Same as baseline |
+| `test: eyes reaction lifecycle` | 👀 reaction appears on the triggering comment during the run; it may be left behind after the run (known bug) | `/oct source ght ref=fix-eyes-reaction`: 👀 is removed after the run (fix verified). `/oct release ght`: 👀 left behind (same as baseline; also validates the unified workflow's release path) |
 
 ## Scripts
 
@@ -97,6 +113,8 @@ All trigger scripts live in [`scripts/`](scripts/):
 | [`scripts/pr6-reaction-cleanup.sh`](scripts/pr6-reaction-cleanup.sh) | #6 | Eyes reaction lifecycle |
 
 Each script accepts `baseline`, `fixed`, `baseline-app`, `fixed-app`, or `clean` as its first argument. The plain variants trigger the `GITHUB_TOKEN` workflows (`/ocrg`, `/ocsg`); the `*-app` variants trigger the App-token workflows (`/ocra`, `/ocsa`). `clean` deletes **all** existing comments on the PR (review threads, thread roots, timeline comments, and any leftover 👀 reactions on them), giving a fresh slate before a rerun.
+
+`scripts/pr6-reaction-cleanup.sh` additionally accepts `fixed-eyes` (triggers `/oct source ght ref=fix-eyes-reaction`), `baseline-oct` (triggers `/oct release ght`), and `check` (lists every comment on the PR with its current reactions, for pass/fail inspection).
 
 Example:
 
