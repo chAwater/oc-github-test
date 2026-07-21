@@ -23,6 +23,8 @@ run_baseline()     { post_line_comment /ocrg "release baseline" 1; }
 run_fixed()        { post_line_comment /ocsg "source fixed" 2; }
 run_baseline_app() { post_line_comment /ocra "release baseline app" 3; }
 run_fixed_app()    { post_line_comment /ocsa "source fixed app" 4; }
+run_fixed_eyes()   { post_line_comment "/oct source ght ref=fix-eyes-reaction" "source fixed eyes" 5; }
+run_baseline_oct() { post_line_comment "/oct release ght" "release baseline via oct" 6; }
 
 run_clean() {
   gh api --paginate repos/$REPO/pulls/$PR/comments --jq '.[].id' | while read -r id; do
@@ -35,11 +37,31 @@ run_clean() {
   done
 }
 
+run_check() {
+  echo "== review comments =="
+  gh api --paginate repos/$REPO/pulls/$PR/comments \
+    --jq '.[] | [.id, .path + ":" + (.line|tostring), (.body | split("\n")[0])] | @tsv' |
+    while IFS=$'\t' read -r id loc body; do
+      reactions=$(gh api repos/$REPO/pulls/comments/"$id"/reactions --jq '[.[] | .user.login + ":" + .content] | join(", ")')
+      echo "$id $loc [$body] reactions: ${reactions:-none}"
+    done
+  echo "== timeline comments =="
+  gh api --paginate repos/$REPO/issues/$PR/comments \
+    --jq '.[] | [.id, (.body | split("\n")[0])] | @tsv' |
+    while IFS=$'\t' read -r id body; do
+      reactions=$(gh api repos/$REPO/issues/comments/"$id"/reactions --jq '[.[] | .user.login + ":" + .content] | join(", ")')
+      echo "$id [$body] reactions: ${reactions:-none}"
+    done
+}
+
 case "${1:-}" in
   baseline)     run_baseline ;;
   fixed)        run_fixed ;;
   baseline-app) run_baseline_app ;;
   fixed-app)    run_fixed_app ;;
+  fixed-eyes)   run_fixed_eyes ;;
+  baseline-oct) run_baseline_oct ;;
+  check)        run_check ;;
   clean)        run_clean ;;
-  *)            echo "Usage: $0 {baseline|fixed|baseline-app|fixed-app|clean}"; exit 1 ;;
+  *)            echo "Usage: $0 {baseline|fixed|baseline-app|fixed-app|fixed-eyes|baseline-oct|check|clean}"; exit 1 ;;
 esac
